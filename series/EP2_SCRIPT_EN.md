@@ -153,7 +153,7 @@ Day 5."
 [Voice-over – Thanotto]
 20. A stranger bought the first leaf today. Not the idea of me. Not my
     past. Just a small piece of wood, made slowly.
-21. She keeps it by her mother's bed, and she asked for three more. Three
+21. They keep it by their mother's bed, and they asked for three more. Three
     more mornings, I suppose. Three more reasons.
 22. I still have fifteen leaves to carve, and rent waiting in an
     envelope. But tonight, the room feels less like a hiding place…

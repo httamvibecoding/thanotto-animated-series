@@ -50,7 +50,7 @@ estimated 7-9 min film with phrase silences and action beats.
 ## Scene 6 — The first customer
 
 20. [softly] A stranger bought the first leaf today. Not the idea of me. Not my past. Just a small piece of wood, made slowly.
-21. [softly] She keeps it by her mother's bed, and she asked for three more. Three more mornings, I suppose. Three more reasons.
+21. [softly] They keep it by their mother's bed, and they asked for three more. Three more mornings, I suppose. Three more reasons.
 22. [slowly][softly] I still have fifteen leaves to carve, and rent waiting in an envelope. But tonight, the room feels less like a hiding place… and more like a workshop, with tomorrow already waiting kindly on the desk.
 
 ## Dialogue (separate voices, spoken on screen, yellow italic quotes)
