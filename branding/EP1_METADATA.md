@@ -13,6 +13,10 @@ a neighbour with warm buns, and a piece of wood waiting to become a leaf.
 
 "Balance starts within."
 
+An animated short film about everyday life, loneliness and starting over.
+A quiet slice-of-life story for anyone rebuilding after losing everything.
+If you love emotional animated stories and healing journeys, this series is for you.
+
 Part 1 of Thanotto: Starting Over, an original animated healing series
 on Lost, Found Again.
 
