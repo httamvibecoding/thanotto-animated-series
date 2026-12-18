@@ -35,3 +35,17 @@ Subtitles are a FINAL overlay, never baked into footage. Voice is never speed-ch
 - All on-screen text English. Large background words sit behind the subject (depth layer), occlusion must not change meaning.
 - Held props parented to the wrist. A broken/clipping element is better absent than shipped broken.
 - Character drawn in code, not AI images. Avoid Marvel names/terms in script, titles, tags, thumbnails.
+
+## Pose/limb validation gate (mandatory, added 2026-12-18)
+
+Limbs placed by estimated angles caused ep1's interpenetration defects.
+Before rendering any still or scene, declare each pose in
+`project/src/videos/06_thanotto/poseqc.cases.ts` (contact targets +
+furniture AABBs) and run
+`npx tsx src/videos/06_thanotto/poseqc.cases.ts` — exit 0 required.
+It checks joint limits, limb-vs-torso/head/other-limb/furniture
+penetration, foot ground contact and declared hand/foot contacts.
+Full rules and honest limits: `series/POSE_QC.md`. Trap: shoulder roll
+outward is positive for the left arm, negative for the right arm.
+This is an approximation gate, not true IK, and never replaces
+first-viewer frame QC.

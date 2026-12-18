@@ -10,6 +10,7 @@ import {ThanottoHookScene} from './videos/06_thanotto/hook';
 import {NeighbourCodeTestScene} from './videos/06_thanotto/neighbourtest';
 import {ThanottoEp1Scene, EP1_FRAMES} from './videos/06_thanotto/ep1';
 import {Ep2CodeTestScene} from './videos/06_thanotto/ep2test';
+import {PoseQcScene} from './videos/06_thanotto/poseqcscene';
 export const Root = () => (<>
   <Composition id="LivingRoom" component={LivingRoomScene} durationInFrames={300} fps={30} width={1080} height={1920} />
   <Composition id="LivingRoomWide" component={LivingRoomScene} durationInFrames={300} fps={30} width={1920} height={1080} />
@@ -21,6 +22,7 @@ export const Root = () => (<>
   <Composition id="NeighbourCodeTest" component={NeighbourCodeTestScene} durationInFrames={150} fps={30} width={1080} height={1350} />
   <Composition id="ThanottoEp1" component={ThanottoEp1Scene} durationInFrames={EP1_FRAMES} fps={30} width={1920} height={1080} />
   <Composition id="Ep2CodeTest" component={Ep2CodeTestScene} durationInFrames={150} fps={30} width={1920} height={1080} />
+  <Composition id="PoseQcSheet" component={PoseQcScene} durationInFrames={6} fps={30} width={960} height={1080} />
   <Composition id="Video" component={Video} durationInFrames={TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="Preview" component={Video} durationInFrames={TOTAL} fps={30} width={540} height={960} />
   <Composition id="Final08" component={Video} durationInFrames={TOTAL} fps={30} width={864} height={1536} />

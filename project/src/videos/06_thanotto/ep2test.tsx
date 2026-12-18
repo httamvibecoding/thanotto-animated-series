@@ -288,7 +288,7 @@ const MARA_SPEAK: MaraPose = {
   expr: 'speaking', pos: [0, GM, 0], rotY: -0.18, headYaw: 0.22, headRoll: 0.05,
   gaze: [0.4, 0.05], torsoPitch: 0.05,
   // right hand raised palm-up in a welcoming gesture, fingers forward
-  armR: {shoulder: [-1.0, 0, 0.30], elbow: -0.55, wrist: [-0.08, 0, 0.08], curl: 0.22, thumbCurl: 0.25},
+  armR: {shoulder: [-1.15, 0, -0.18], elbow: -0.65, wrist: [-0.08, 0, 0.08], curl: 0.22, thumbCurl: 0.25},
   armL: {shoulder: [-0.04, 0, 0.16], elbow: -0.24, curl: 0.35},
 };
 
@@ -336,8 +336,8 @@ const TwoShotScene: React.FC = () => (
     <LeafStand pos={[1.70, 0.73, -0.67]} rotY={-0.10} s={0.78} />
     <Candle pos={[0.42, 0.73, -0.33]} h={0.17} />
     <Plant pos={[2.02, 0, 0.45]} s={1.35} />
-    <Shadow pos={[0.90, 0.02, -1.10]} sx={1.0} sz={0.5} />
-    <Mara pose={{...MARA_SPEAK, pos: [0.90, GM, -1.15], rotY: -0.32, headYaw: -0.10,
+    <Shadow pos={[0.90, 0.02, -1.37]} sx={1.0} sz={0.5} />
+    <Mara pose={{...MARA_SPEAK, pos: [0.90, GM, -1.50], rotY: -0.32, headYaw: -0.10,
       gaze: [-0.5, -0.05]}} />
     <Shadow pos={[-1.15, 0.04, 0.62]} sx={1.1} sz={0.55} />
     <Thanotto pose={{expr: 'tired', gloveOn: false, pos: [-1.15, GT, 0.55], rotY: 0.52,
@@ -519,10 +519,10 @@ const StreetScene: React.FC = () => (
     <Shadow pos={[1.72, 0.02, -0.18]} sx={1.0} sz={0.5} />
     <Mara pose={{expr: 'smile', pos: [1.72, GM, -0.28], rotY: -0.22, headYaw: -0.15,
       gaze: [-0.5, 0],
-      armL: {shoulder: [-0.15, 0, 2.55], elbow: -0.30, wrist: [0, 0, 0.35], curl: 0.12},
+      armL: {shoulder: [-0.45, 0, 2.35], elbow: -0.30, wrist: [0, 0, 0.35], curl: 0.12},
       armR: {shoulder: [-0.04, 0, -0.15], elbow: -0.20, curl: 0.35}}} />
     <Shadow pos={[-0.85, 0.02, 0.82]} sx={1.1} sz={0.55} />
-    <Thanotto pose={{expr: 'tired', gloveOn: false, pos: [-0.85, GT + 0.012, 0.75], rotY: 0.42,
+    <Thanotto pose={{expr: 'tired', gloveOn: false, pos: [-0.85, GT + 0.032, 0.75], rotY: 0.42,
       torsoPitch: 0.10, headPitch: 0.08, headYaw: 0.45, gaze: [0.8, 0],
       legL: {hip: [-0.38, 0, 0.03], knee: 0.25, ankle: 0.12},
       legR: {hip: [0.32, 0, -0.03], knee: 0.40, ankle: -0.22},
@@ -568,8 +568,8 @@ const InteriorWideScene: React.FC = () => (
     <GiftBox pos={[1.18, 0.73, -1.35]} size={[0.34, 0.26, 0.32]} color="#e0a458" ribbon="#177e7a" rotY={-0.12} />
     <LeafStand pos={[2.90, 0.73, -1.41]} rotY={-0.08} s={0.78} />
     <Candle pos={[1.55, 0.73, -1.05]} h={0.17} color="#d98a68" />
-    <Shadow pos={[2.05, 0.02, -1.85]} sx={1.0} sz={0.5} />
-    <Mara pose={{...MARA_SPEAK, pos: [2.05, GM, -1.90], rotY: -0.35, headYaw: -0.08,
+    <Shadow pos={[2.05, 0.02, -2.12]} sx={1.0} sz={0.5} />
+    <Mara pose={{...MARA_SPEAK, pos: [2.05, GM, -2.25], rotY: -0.35, headYaw: -0.08,
       gaze: [-0.5, -0.05]}} />
     <Shadow pos={[-0.35, 0.04, -0.05]} sx={1.1} sz={0.55} />
     <Thanotto pose={{expr: 'smile', gloveOn: false, pos: [-0.35, GT, -0.12], rotY: 0.48,
