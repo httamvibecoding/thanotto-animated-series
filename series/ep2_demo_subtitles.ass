@@ -1,0 +1,29 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: VO,DejaVu Sans,34,&H00FFFFFF,&H000000FF,&H0014100C,&H8C000000,-1,0,0,0,100,100,0,0,3,2,0,2,140,140,36,1
+Style: Dialogue,DejaVu Sans,34,&H004AD5FF,&H000000FF,&H0014100C,&H8C000000,-1,-1,0,0,100,100,0,0,3,2,0,2,140,140,36,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.80,VO,,0,0,0,,The street is louder than my room.
+Dialogue: 0,0:00:03.80,0:00:09.80,VO,,0,0,0,,Not much. Just enough to remind me the world kept moving while I sat still.
+Dialogue: 0,0:00:24.30,0:00:27.18,Dialogue,,0,0,0,,“You made this? It feels… quiet.”
+Dialogue: 0,0:00:27.18,0:00:30.06,Dialogue,,0,0,0,,“Our gift sets need twenty leaves,”
+Dialogue: 0,0:00:30.06,0:00:32.94,Dialogue,,0,0,0,,“just like it, in fourteen days.”
+Dialogue: 0,0:00:32.94,0:00:34.38,Dialogue,,0,0,0,,“Six dollars each.”
+Dialogue: 0,0:00:34.80,0:00:38.66,Dialogue,,0,0,0,,“Twenty is a lot. Deadlines and I…”
+Dialogue: 0,0:00:38.66,0:00:40.32,Dialogue,,0,0,0,,“we have history.”
+Dialogue: 0,0:00:40.70,0:00:43.73,Dialogue,,0,0,0,,“Then we go five at a time. No rushing.”
+Dialogue: 0,0:00:43.73,0:00:47.10,Dialogue,,0,0,0,,“I would rather wait than sell something made in anger.”
+Dialogue: 0,0:00:47.30,0:00:51.54,Dialogue,,0,0,0,,“Five at a time. That, I can do.”
+Dialogue: 0,0:00:52.50,0:00:56.13,VO,,0,0,0,,Five at a time. The first leaf fights me.
+Dialogue: 0,0:00:56.13,0:00:58.95,VO,,0,0,0,,The second one listens. By the third,
+Dialogue: 0,0:00:58.95,0:01:02.18,VO,,0,0,0,,my hands remember something my mind had forgotten.
+Dialogue: 0,0:01:04.00,0:01:06.85,VO,,0,0,0,,A stranger bought the first leaf today.
+Dialogue: 0,0:01:06.85,0:01:10.10,VO,,0,0,0,,Not the idea of me. Not my past.
+Dialogue: 0,0:01:10.10,0:01:13.36,VO,,0,0,0,,Just a small piece of wood, made slowly.

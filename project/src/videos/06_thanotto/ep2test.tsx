@@ -98,7 +98,7 @@ const walkTex = () => cached('walk', () => {
 });
 
 // ---------- small set pieces ----------
-const Shadow: React.FC<{pos: V3; sx?: number; sz?: number; op?: number}> =
+export const Shadow: React.FC<{pos: V3; sx?: number; sz?: number; op?: number}> =
 ({pos, sx = 1, sz = 0.5, op = 0.30}) => (
   <mesh position={pos} rotation={[-Math.PI / 2, 0, 0]} scale={[sx, sz, 1]}>
     <circleGeometry args={[0.55, 32]} />
@@ -106,7 +106,7 @@ const Shadow: React.FC<{pos: V3; sx?: number; sz?: number; op?: number}> =
   </mesh>
 );
 
-const Plant: React.FC<{pos: V3; s?: number; pot?: string}> = ({pos, s = 1, pot = '#c25a36'}) => (
+export const Plant: React.FC<{pos: V3; s?: number; pot?: string}> = ({pos, s = 1, pot = '#c25a36'}) => (
   <group position={pos} scale={s}>
     <Cyl rt={0.13} rb={0.095} h={0.22} color={pot} pos={[0, 0.11, 0]} outline={0.007} />
     <Cyl rt={0.14} rb={0.14} h={0.045} color="#a34a2c" pos={[0, 0.225, 0]} outline={0.006} />
@@ -119,7 +119,7 @@ const Plant: React.FC<{pos: V3; s?: number; pot?: string}> = ({pos, s = 1, pot =
   </group>
 );
 
-const GiftBox: React.FC<{pos: V3; size?: V3; color?: string; ribbon?: string; rotY?: number}> =
+export const GiftBox: React.FC<{pos: V3; size?: V3; color?: string; ribbon?: string; rotY?: number}> =
 ({pos, size = [0.34, 0.24, 0.34], color = '#177e7a', ribbon = '#f0c98a', rotY = 0}) => (
   <group position={pos} rotation={[0, rotY, 0]}>
     <B size={size} r={0.015} color={color} pos={[0, size[1] / 2, 0]} outline={0.007} />
@@ -132,7 +132,7 @@ const GiftBox: React.FC<{pos: V3; size?: V3; color?: string; ribbon?: string; ro
   </group>
 );
 
-const Candle: React.FC<{pos: V3; h?: number; color?: string}> = ({pos, h = 0.20, color = '#f2e3c2'}) => (
+export const Candle: React.FC<{pos: V3; h?: number; color?: string}> = ({pos, h = 0.20, color = '#f2e3c2'}) => (
   <group position={pos}>
     <Cyl rt={0.045} rb={0.05} h={h} color={color} pos={[0, h / 2, 0]} outline={0.005} />
     <Sph r={0.026} color="#ffb347" pos={[0, h + 0.045, 0]} scale={[0.72, 1.5, 0.72]} outline={0} />
@@ -152,7 +152,7 @@ const BookRow: React.FC<{pos: V3; n?: number; seed?: number}> = ({pos, n = 7, se
   return <group position={pos}>{books}</group>;
 };
 
-const ShelfUnit: React.FC<{pos: V3; w?: number; seed?: number}> = ({pos, w = 1.9, seed = 3}) => (
+export const ShelfUnit: React.FC<{pos: V3; w?: number; seed?: number}> = ({pos, w = 1.9, seed = 3}) => (
   <group position={pos}>
     {([1, -1] as const).map((s) => (
       <B key={s} size={[0.07, 2.3, 0.34]} r={0.015} color="#12635f"
@@ -177,7 +177,7 @@ const ShelfUnit: React.FC<{pos: V3; w?: number; seed?: number}> = ({pos, w = 1.9
   </group>
 );
 
-const Pendant: React.FC<{pos: V3}> = ({pos}) => (
+export const Pendant: React.FC<{pos: V3}> = ({pos}) => (
   <group position={pos}>
     <Cyl rt={0.012} rb={0.012} h={0.85} color="#33383f" pos={[0, 0.55, 0]} outline={0} />
     <Cyl rt={0.07} rb={0.24} h={0.24} color="#177e7a" pos={[0, 0.02, 0]} outline={0.007} />
@@ -185,7 +185,7 @@ const Pendant: React.FC<{pos: V3}> = ({pos}) => (
   </group>
 );
 
-const LeafStand: React.FC<{pos: V3; rotY?: number; s?: number}> = ({pos, rotY = 0, s = 1}) => (
+export const LeafStand: React.FC<{pos: V3; rotY?: number; s?: number}> = ({pos, rotY = 0, s = 1}) => (
   <group position={pos} rotation={[0, rotY, 0]} scale={s}>
     <B size={[0.78, 0.55, 0.05]} r={0.015} color="#12635f" pos={[0, 0.30, -0.10]} rot={[-0.16, 0, 0]} outline={0.007} />
     <B size={[0.84, 0.05, 0.34]} r={0.012} color="#77572f" pos={[0, 0.025, 0]} outline={0.006} />
@@ -200,7 +200,7 @@ const LeafStand: React.FC<{pos: V3; rotY?: number; s?: number}> = ({pos, rotY = 
   </group>
 );
 
-const Counter: React.FC<{pos: V3; w?: number}> = ({pos, w = 2.2}) => (
+export const Counter: React.FC<{pos: V3; w?: number}> = ({pos, w = 2.2}) => (
   <group position={pos}>
     <B size={[w, 0.66, 0.60]} r={0.02} color="#177e7a" pos={[0, 0.33, 0]} outline={0.008} />
     {[-0.66, 0, 0.66].map((fx, i) => (
@@ -212,7 +212,7 @@ const Counter: React.FC<{pos: V3; w?: number}> = ({pos, w = 2.2}) => (
   </group>
 );
 
-const DisplayTable: React.FC<{pos: V3; rotY?: number}> = ({pos, rotY = 0}) => (
+export const DisplayTable: React.FC<{pos: V3; rotY?: number}> = ({pos, rotY = 0}) => (
   <group position={pos} rotation={[0, rotY, 0]}>
     <B size={[1.7, 0.07, 0.85]} r={0.018} color="#a8743f" pos={[0, 0.72, 0]} outline={0.007} />
     {([[-0.76, -0.34], [0.76, -0.34], [-0.76, 0.34], [0.76, 0.34]] as const).map(([x, z], i) => (
@@ -231,7 +231,7 @@ const DisplayTable: React.FC<{pos: V3; rotY?: number}> = ({pos, rotY = 0}) => (
   </group>
 );
 
-const FramedLeaf: React.FC<{pos: V3}> = ({pos}) => (
+export const FramedLeaf: React.FC<{pos: V3}> = ({pos}) => (
   <group position={pos}>
     <B size={[0.72, 0.92, 0.05]} r={0.015} color="#77572f" outline={0.007} />
     <B size={[0.60, 0.80, 0.02]} r={0.008} color="#f4eedd" pos={[0, 0, 0.03]} outline={0} />
@@ -241,7 +241,7 @@ const FramedLeaf: React.FC<{pos: V3}> = ({pos}) => (
 );
 
 // interior shell: closed set edges (back + side walls + floor + beams)
-const InteriorShell: React.FC<{backZ: number; halfW: number; wall?: string}> =
+export const InteriorShell: React.FC<{backZ: number; halfW: number; wall?: string}> =
 ({backZ, halfW, wall = '#f0dfbc'}) => (
   <group>
     <mesh position={[0, 0, backZ + 2.6]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -264,7 +264,7 @@ const InteriorShell: React.FC<{backZ: number; halfW: number; wall?: string}> =
   </group>
 );
 
-const Rug: React.FC<{pos: V3; sx?: number; sz?: number}> = ({pos, sx = 2.2, sz = 1.3}) => (
+export const Rug: React.FC<{pos: V3; sx?: number; sz?: number}> = ({pos, sx = 2.2, sz = 1.3}) => (
   <group position={pos}>
     <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[sx, sz, 1]}>
       <circleGeometry args={[0.72, 40]} /><meshBasicMaterial color="#c25a36" />
@@ -284,7 +284,7 @@ const MARA_FRONT: MaraPose = {
   armL: {shoulder: [-0.04, 0, 0.15], elbow: -0.20, curl: 0.35},
   armR: {shoulder: [-0.04, 0, -0.15], elbow: -0.20, curl: 0.35},
 };
-const MARA_SPEAK: MaraPose = {
+export const MARA_SPEAK: MaraPose = {
   expr: 'speaking', pos: [0, GM, 0], rotY: -0.18, headYaw: 0.22, headRoll: 0.05,
   gaze: [0.4, 0.05], torsoPitch: 0.05,
   // right hand raised palm-up in a welcoming gesture, fingers forward
@@ -409,7 +409,7 @@ const Bicycle: React.FC<{pos: V3}> = ({pos}) => {
   );
 };
 
-const StreetScene: React.FC = () => (
+export const StreetScene: React.FC<{hideChars?: boolean}> = ({hideChars}) => (
   <group>
     {/* sky + sun + clouds */}
     <mesh position={[0, 3.4, -4.2]}><planeGeometry args={[26, 11]} />
@@ -515,7 +515,7 @@ const StreetScene: React.FC = () => (
       <Cyl rt={0.42} rb={0.36} h={0.30} color="#8a6844" pos={[0, 0.15, 0]} outline={0.007} />
     </group>
     <Shadow pos={[3.30, 0.014, 0.82]} sx={1.5} sz={0.8} op={0.26} />
-    {/* Mara waving from the doorway, Thanotto arriving on the sidewalk */}
+    {!hideChars && <>{/* Mara waving */}
     <Shadow pos={[1.72, 0.02, -0.18]} sx={1.0} sz={0.5} />
     <Mara pose={{expr: 'smile', pos: [1.72, GM, -0.28], rotY: -0.22, headYaw: -0.15,
       gaze: [-0.5, 0],
@@ -527,7 +527,7 @@ const StreetScene: React.FC = () => (
       legL: {hip: [-0.38, 0, 0.03], knee: 0.25, ankle: 0.12},
       legR: {hip: [0.32, 0, -0.03], knee: 0.40, ankle: -0.22},
       armL: {shoulder: [0.22, 0, 0.17], elbow: -0.30, curl: 0.45},
-      armR: {shoulder: [-0.30, 0, -0.17], elbow: -0.30, curl: 0.45}}} />
+      armR: {shoulder: [-0.30, 0, -0.17], elbow: -0.30, curl: 0.45}}} /></>}
   </group>
 );
 

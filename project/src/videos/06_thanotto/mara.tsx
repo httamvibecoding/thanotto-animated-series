@@ -70,14 +70,25 @@ const Tor: React.FC<{R: number; t: number; arc?: number; color?: string; pos?: V
   return <Shape geo={geo} {...rest} />;
 };
 
-export type MaraExpr = 'smile' | 'speaking' | 'neutral' | 'blink';
+export type MaraExpr = 'smile' | 'speaking' | 'neutral' | 'blink'
+  | 'welcome' | 'concern' | 'encourage';
+import type {FaceParams} from './character';
+export const MARA_FACE: Record<MaraExpr, FaceParams> = {
+  welcome:   {browRaise: 0.45, browTilt: 0.05, browAsym: 0,    lid: 0.10, mouthCurve: 0.85, mouthOpen: 0.15, mouthWidth: 1.15, cheek: 0.8},
+  smile:     {browRaise: 0.25, browTilt: 0.05, browAsym: 0,    lid: 0.16, mouthCurve: 0.7,  mouthOpen: 0,    mouthWidth: 1.1,  cheek: 0.65},
+  speaking:  {browRaise: 0.35, browTilt: 0.10, browAsym: 0.15, lid: 0.12, mouthCurve: 0.35, mouthOpen: 0.55, mouthWidth: 1.0,  cheek: 0.4},
+  concern:   {browRaise: 0.5,  browTilt: 0.85, browAsym: 0,    lid: 0.22, mouthCurve: -0.25,mouthOpen: 0.05, mouthWidth: 0.9,  cheek: 0.1},
+  encourage: {browRaise: 0.4,  browTilt: 0.18, browAsym: 0.1,  lid: 0.14, mouthCurve: 0.6,  mouthOpen: 0.25, mouthWidth: 1.05, cheek: 0.6},
+  neutral:   {browRaise: 0.05, browTilt: 0.08, browAsym: 0,    lid: 0.14, mouthCurve: 0.15, mouthOpen: 0,    mouthWidth: 0.95, cheek: 0.25},
+  blink:     {browRaise: 0.25, browTilt: 0.05, browAsym: 0,    lid: 0.97, mouthCurve: 0.7,  mouthOpen: 0,    mouthWidth: 1.1,  cheek: 0.65},
+};
 export interface MArmPose {shoulder?: V3; elbow?: number; wrist?: V3; curl?: number; thumbCurl?: number}
 export interface MLegPose {hip?: V3; knee?: number; ankle?: number}
 export interface MaraPose {
   pos?: V3; rotY?: number; rootPitch?: number;
   torsoPitch?: number; headPitch?: number; headYaw?: number; headRoll?: number;
   armL?: MArmPose; armR?: MArmPose; legL?: MLegPose; legR?: MLegPose;
-  expr?: MaraExpr; gaze?: [number, number];
+  expr?: MaraExpr; face?: Partial<FaceParams>; gaze?: [number, number];
   breathe?: number;
 }
 
@@ -142,8 +153,8 @@ const Leg: React.FC<{side: 1 | -1; pose: MLegPose}> = ({side, pose}) => (
   </group>
 );
 
-const Eye: React.FC<{side: 1 | -1; expr: MaraExpr; gaze: [number, number]}> = ({side, expr, gaze}) => {
-  const lid = expr === 'blink' ? 0.96 : expr === 'smile' ? 0.16 : 0.12;
+const Eye: React.FC<{side: 1 | -1; face: FaceParams; gaze: [number, number]}> = ({side, face, gaze}) => {
+  const lid = Math.min(1, Math.max(0, face.lid));
   return (
     <group position={[side * 0.175, 0.015, 0.315]}>
       <Sph r={0.085} color={MR.white} scale={[1.25, 0.80, 0.42]} outline={0.006} />
@@ -155,7 +166,7 @@ const Eye: React.FC<{side: 1 | -1; expr: MaraExpr; gaze: [number, number]}> = ({
   );
 };
 
-const Head: React.FC<{expr: MaraExpr; gaze: [number, number]}> = ({expr, gaze}) => (
+const Head: React.FC<{face: FaceParams; gaze: [number, number]}> = ({face, gaze}) => (
   <group>
     <B size={[0.80, 0.76, 0.66]} r={0.17} color={MR.skin} outline={0.010} />
     <Sph r={0.30} color={MR.skin} pos={[0, -0.30, 0.02]} scale={[1.22, 0.62, 0.95]} outline={0} />
@@ -188,34 +199,32 @@ const Head: React.FC<{expr: MaraExpr; gaze: [number, number]}> = ({expr, gaze}) 
     {/* arched dark brows */}
     {([1, -1] as const).map((s) => (
       <B key={s} size={[0.19, 0.032, 0.045]} r={0.016} color={MR.brow}
-        pos={[s * 0.175, expr === 'speaking' ? 0.158 : 0.150, 0.325]}
-        rot={[0, s * -0.10, s * (expr === 'speaking' ? -0.16 : -0.10)]} outline={0.006} />
+        pos={[s * 0.175, 0.148 + face.browRaise * 0.04 + (s === 1 ? face.browAsym * 0.035 : 0), 0.325]}
+        rot={[0, s * -0.10, s * -(0.04 + face.browTilt * 0.34)]} outline={0.006} />
     ))}
-    <Eye side={1} expr={expr} gaze={gaze} />
-    <Eye side={-1} expr={expr} gaze={gaze} />
+    <Eye side={1} face={face} gaze={gaze} />
+    <Eye side={-1} face={face} gaze={gaze} />
     <Sph r={0.034} color={MR.skinDark} pos={[0, -0.115, 0.335]} scale={[1.15, 0.62, 0.5]} outline={0} />
     {/* warm cheek blush */}
     {([1, -1] as const).map((s) => (
-      <Sph key={s} r={0.072} color={MR.blush} pos={[s * 0.265, -0.165, 0.298]} scale={[1.1, 0.62, 0.3]} outline={0} />
+      <Sph key={s} r={0.072} color={MR.blush} pos={[s * 0.265, -0.165, 0.298]} scale={[1.1, 0.35 + face.cheek * 0.45, 0.3]} outline={0} />
     ))}
     {/* mouth */}
-    {expr === 'speaking' ? (
-      <group>
-        <Sph r={0.045} color="#6b352a" pos={[0, -0.205, 0.325]} scale={[1.25, 0.85, 0.4]} outline={0.005} />
-        <Tor R={0.058} t={0.010} arc={Math.PI * 0.7} color={MR.lip}
-          pos={[0, -0.215, 0.332]} rot={[0, 0, Math.PI * 1.15]} outline={0} />
-      </group>
-    ) : (
-      <Tor R={expr === 'smile' ? 0.082 : 0.066} t={0.012}
-        arc={Math.PI * (expr === 'smile' ? 0.74 : 0.48)} color={MR.lip}
-        pos={[0, expr === 'smile' ? -0.158 : -0.185, 0.33]}
-        rot={[0, 0, Math.PI * (expr === 'smile' ? 1.13 : 1.26)]} outline={0} />
+    {face.mouthOpen > 0.06 && (
+      <Sph r={0.045} color="#6b352a" pos={[0, -0.205, 0.325]}
+        scale={[1.25 * face.mouthWidth, 0.2 + face.mouthOpen * 0.75, 0.4]} outline={0.005} />
     )}
+    <Tor R={0.074 * face.mouthWidth} t={0.012}
+      arc={Math.PI * (0.42 + Math.abs(face.mouthCurve) * 0.38)} color={MR.lip}
+      pos={[0, -0.196 + face.mouthCurve * 0.038, 0.33]}
+      rot={[0, 0, Math.PI * (face.mouthCurve >= 0
+        ? 1.5 - (0.42 + Math.abs(face.mouthCurve) * 0.38) / 2
+        : 0.5 - (0.42 + Math.abs(face.mouthCurve) * 0.38) / 2)]} outline={0} />
   </group>
 );
 
 export const Mara: React.FC<{pose?: MaraPose; propL?: React.ReactNode; propR?: React.ReactNode}> = ({pose = {}, propL, propR}) => {
-  const expr = pose.expr ?? 'smile';
+  const face: FaceParams = {...MARA_FACE[pose.expr ?? 'smile'], ...(pose.face ?? {})};
   const breathe = pose.breathe ?? 0;
   return (
     <group position={pose.pos ?? [0, 0, 0]} rotation={[pose.rootPitch ?? 0, pose.rotY ?? 0, 0]}>
@@ -260,7 +269,7 @@ export const Mara: React.FC<{pose?: MaraPose; propL?: React.ReactNode; propR?: R
           <Sph r={0.020} color={MR.gold} pos={[0, 0.52, 0.205]} scale={[0.8, 1.1, 0.5]} outline={0.003} />
           <group position={[0, 0.60, 0]} rotation={[pose.headPitch ?? 0.03, pose.headYaw ?? 0, pose.headRoll ?? 0]}>
             <group position={[0, 0.34, 0]}>
-              <Head expr={expr} gaze={pose.gaze ?? [0, 0]} />
+              <Head face={face} gaze={pose.gaze ?? [0, 0]} />
             </group>
           </group>
         </group>
