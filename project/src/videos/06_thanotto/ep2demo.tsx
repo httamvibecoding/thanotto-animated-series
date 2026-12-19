@@ -25,6 +25,30 @@ const lerp = (a: number, b: number, x: number) => a + (b - a) * x;
 const lerp3 = (a: V3, b: V3, x: number): V3 =>
   [lerp(a[0], b[0], x), lerp(a[1], b[1], x), lerp(a[2], b[2], x)];
 
+// Visible speech: mouth opens/closes on syllable-like envelope, gated to
+// the exact dialogue intervals (subtitle timings), silent otherwise.
+const talkAmp = (t: number, iv: [number, number][]): number => {
+  for (const [a, b] of iv) {
+    if (t >= a && t <= b) {
+      const gate = Math.min(1, (t - a) / 0.12, (b - t) / 0.12);
+      const syl = Math.abs(Math.sin(t * 11.3)) * 0.65 + Math.abs(Math.sin(t * 23.7 + 1.3)) * 0.35;
+      return Math.max(0.12, gate) * (0.25 + syl * 0.75);
+    }
+  }
+  return 0;
+};
+const MARA_LINES: [number, number][] = [[24.3, 34.38], [40.7, 47.1]];
+const THAN_LINES: [number, number][] = [[34.8, 40.32], [47.3, 51.54]];
+const maraWalk = (t: number, x: number, z: number, rotY: number) => {
+  const ph = t * 3.2, sn = Math.sin(ph), c = Math.cos(ph);
+  return {expr: 'smile' as const, pos: [x, GM + 0.03 + Math.abs(c) * 0.015, z] as V3, rotY,
+    torsoPitch: 0.06, headYaw: -0.1, gaze: [-0.4, 0] as [number, number],
+    breathe: Math.sin(t * 1.8), face: withBlink(MARA_FACE.welcome, t, 2), headRoll: 0.05,
+    legL: {hip: [-0.34 * sn, 0, 0.03] as V3, knee: 0.22 + 0.3 * Math.max(0, -c), ankle: 0.1 * sn},
+    legR: {hip: [0.34 * sn, 0, -0.03] as V3, knee: 0.22 + 0.3 * Math.max(0, c), ankle: -0.1 * sn},
+    armL: {shoulder: [0.24 * sn, 0, 0.16] as V3, elbow: -0.28, curl: 0.35},
+    armR: {shoulder: [-0.24 * sn, 0, -0.16] as V3, elbow: -0.28, curl: 0.35}};
+};
 const walkPose = (t: number, x: number, z: number, rotY: number, speed = 1): ThanottoPose => {
   const ph = t * 3.4 * speed;
   const s = Math.sin(ph), c = Math.cos(ph);
@@ -49,7 +73,7 @@ const LeafProp: React.FC<{s?: number}> = ({s = 1}) => (
     <Cyl rt={0.007} rb={0.007} h={0.22} color="#8a6844" pos={[0, 0, 0.03]} outline={0} />
   </group>);
 const KnifeProp: React.FC = () => (
-  <group position={[0, -0.09, 0.04]} rotation={[1.15, 0, 0]}>
+  <group position={[0, -0.09, 0.04]} rotation={[0.75, 0, -0.45]}>
     <Cyl rt={0.026} rb={0.030} h={0.15} color="#6e4a2f" pos={[0, -0.02, 0]} outline={0.005} />
     <B size={[0.018, 0.17, 0.055]} r={0.008} color="#c9cfd6" pos={[0, 0.13, 0]} outline={0.004} />
   </group>);
@@ -63,18 +87,20 @@ const PhoneProp: React.FC = () => (
 
 // ---- segment scenes ----
 const StreetWalk: React.FC<{t: number}> = ({t}) => {
-  const x = lerp(-3.1, 0.55, smooth(seg(t, 0, 15)));
-  const wave = Math.sin(t * 5) * 0.25;
+  const x = lerp(-2.15, 0.72, smooth(seg(t, 0, 15)));
+  const waveK = seg(t, 10.5, 11.5) * (1 - seg(t, 15, 16));
+  const wave = Math.sin(t * 5) * 0.25 * waveK;
   return (<group>
     <StreetScene hideChars />
     <Shadow pos={[1.72, 0.02, -0.18]} sx={1.0} sz={0.5} />
     <Mara pose={{expr: 'smile', pos: [1.72, GM, -0.28], rotY: -0.22, headYaw: -0.15,
       gaze: [-0.5, 0], breathe: Math.sin(t * 1.8),
-      armL: {shoulder: [-0.45, 0, 2.35 + wave * 0.25], elbow: -0.30, wrist: [0, 0, 0.35 + wave * 0.6], curl: 0.12},
+      armL: {shoulder: [lerp(-0.04, -0.45, waveK), 0, lerp(0.15, 2.35, waveK) + wave * 0.25],
+        elbow: lerp(-0.2, -0.30, waveK), wrist: [0, 0, 0.35 * waveK + wave * 0.6], curl: 0.12},
       armR: {shoulder: [-0.04, 0, -0.15], elbow: -0.20, curl: 0.35},
       face: withBlink(MARA_FACE.welcome, t, 2), headRoll: 0.06}} />
-    <Shadow pos={[x, 0.02, 0.82]} sx={1.1} sz={0.55} />
-    <Thanotto pose={{...walkPose(t, x, 0.75, 1.25),
+    <Shadow pos={[x, 0.02, 1.02]} sx={1.1} sz={0.55} />
+    <Thanotto pose={{...walkPose(t, x, 0.95, 0.95),
       face: withBlink(blendFace(THANOTTO_FACE.tired, THANOTTO_FACE.anxious, seg(t, 8, 15)), t, 1),
       headRoll: 0.03 * seg(t, 8, 15)}} />
   </group>);
@@ -82,32 +108,57 @@ const StreetWalk: React.FC<{t: number}> = ({t}) => {
 
 const Entry: React.FC<{t: number}> = ({t}) => {
   const lt = t - 16;
-  const k = smooth(seg(lt, 0, 5.5));
-  const x = lerp(0.55, 1.62, k), z = lerp(0.75, -0.30, k);
-  const rotY = lerp(1.25, 2.75, smooth(seg(lt, 2.5, 5.5)));
-  const door = smooth(seg(lt, 3.2, 5.2)) * 1.85;
-  const wave = Math.sin(t * 5) * 0.25;
+  if (lt >= 5) { // interior: Mara walks around counter end, Thanotto to his mark
+    const mk = smooth(seg(lt, 5, 7.4));
+    const mx = mk < 0.4 ? lerp(2.2, 2.5, mk / 0.4) : lerp(2.5, 0.90, (mk - 0.4) / 0.6);
+    const mz = mk < 0.4 ? lerp(0.3, -0.55, mk / 0.4) : lerp(-0.55, -1.38, (mk - 0.4) / 0.6);
+    const mrot = mk < 0.4 ? 3.0 : lerp(3.0, 5.95, (mk - 0.4) / 0.6);
+    const tk = smooth(seg(lt, 5.3, 7.8));
+    const tx = lerp(2.3, -1.15, tk), tz = lerp(1.55, 0.55, tk);
+    return (<group>
+      <ShopShell />
+      <Shadow pos={[mx, 0.02, mz + 0.07]} sx={1.0} sz={0.5} />
+      <Mara pose={lt < 7.4 ? maraWalk(t, mx, mz, mrot)
+        : {...MARA_SPEAK, face: withBlink(MARA_FACE.welcome, t, 2), headRoll: 0.06,
+            pos: [0.90, GM, -1.38], rotY: -0.32, headYaw: -0.10, gaze: [-0.5, -0.05],
+            breathe: Math.sin(t * 1.8)}} />
+      <Shadow pos={[tx, 0.04, tz + 0.07]} sx={1.1} sz={0.55} />
+      <Thanotto pose={lt < 7.8 ? walkPose(t, tx, tz, -1.15, 0.8)
+        : standPose([-1.15, GT, 0.55], 0.55, {headYaw: 0.35, gaze: [0.7, 0],
+            armR: {shoulder: [-1.30, 0, -0.20], elbow: -1.05, curl: 0.7}})}
+        propR={<LeafProp s={1.35} />} />
+    </group>);
+  }
+  // exterior: door opens fully first, Mara enters, Thanotto follows centred
+  const door = smooth(seg(lt, 0.3, 1.3)) * 1.95;
+  const mk = smooth(seg(lt, 1.2, 3.0));
+  const mx = 1.72, mz = lerp(-0.28, -1.05, mk);
+  const tk = smooth(seg(lt, 0, 4.9));
+  const tx = tk < 0.55 ? lerp(0.72, 1.72, tk / 0.55) : 1.72;
+  const tz = tk < 0.55 ? lerp(0.95, 0.30, tk / 0.55) : lerp(0.30, -1.05, (tk - 0.55) / 0.45);
+  const trot = tk < 0.55 ? lerp(0.95, 2.6, tk / 0.55) : 3.14;
   return (<group>
     <StreetScene hideChars />
-    {/* opening door overlay on the baked facade door */}
-    <group position={[1.27, 0, -0.60]}>
-      <B size={[0.92, 2.16, 0.04]} r={0.015} color="#2b1d12" pos={[0.45, 1.08, -0.03]} outline={0} />
+    <group position={[1.27, 0, -0.80]}>
+      <B size={[0.92, 2.16, 0.04]} r={0.015} color="#241708" pos={[0.45, 1.08, -0.06]} outline={0} />
       <group rotation={[0, -door, 0]}>
         <B size={[0.90, 2.14, 0.05]} r={0.015} color="#177e7a" pos={[0.45, 1.07, 0]} outline={0.006} />
         <B size={[0.62, 0.85, 0.03]} r={0.01} color="#ffdfae" pos={[0.45, 1.58, 0.04]} outline={0} />
         <Sph r={0.04} color="#d9a83c" pos={[0.80, 1.02, 0.06]} outline={0.004} />
       </group>
     </group>
-    <Shadow pos={[2.62, 0.02, 0.02]} sx={1.0} sz={0.5} />
-    <Mara pose={{expr: 'smile', pos: [2.62, GM, -0.05], rotY: -0.55, headYaw: -0.2,
-      gaze: [-0.6, 0], breathe: Math.sin(t * 1.8),
-      armL: {shoulder: [-0.45, 0, 2.35 + wave * 0.25], elbow: -0.30, wrist: [0, 0, 0.35 + wave * 0.6], curl: 0.12},
-      armR: {shoulder: [-0.04, 0, -0.15], elbow: -0.20, curl: 0.35},
-      face: withBlink(MARA_FACE.welcome, t, 2), headRoll: 0.06}} />
-    <Shadow pos={[x, 0.02, z + 0.07]} sx={1.1} sz={0.55} />
-    <Thanotto pose={{...(lt < 6.2 ? walkPose(t, x, z, rotY, 0.8)
-      : standPose([1.62, GT, -0.30], 2.75, {headYaw: -0.5})),
-      face: withBlink(THANOTTO_FACE.anxious, t, 1), headRoll: 0.04}} />
+    <Shadow pos={[mx, 0.02, mz + 0.07]} sx={1.0} sz={0.5} />
+    <Mara pose={lt < 1.2
+      ? {expr: 'smile', pos: [1.72, GM, -0.28], rotY: -0.22, headYaw: -0.15, gaze: [-0.5, 0],
+          breathe: Math.sin(t * 1.8), face: withBlink(MARA_FACE.welcome, t, 2), headRoll: 0.06,
+          armL: {shoulder: [-0.04, 0, 0.15], elbow: -0.20, curl: 0.35},
+          armR: {shoulder: [-0.9, 0, -0.3], elbow: -0.4, curl: 0.3}}
+      : maraWalk(t, mx, mz, 3.14)} />
+    <Shadow pos={[tx, 0.02, tz + 0.07]} sx={1.1} sz={0.55} />
+    <Thanotto pose={{...walkPose(t, tx, tz, trot, 0.8),
+      armR: {shoulder: [-0.85, 0, -0.14], elbow: -0.95, curl: 0.7},
+      face: withBlink(THANOTTO_FACE.anxious, t, 1), headRoll: 0.04}}
+      propR={<LeafProp s={1.35} />} />
   </group>);
 };
 
@@ -131,36 +182,36 @@ const ShopShell: React.FC = () => (<group>
   <GiftBox pos={[0.12, 0.73, -0.63]} size={[0.34, 0.26, 0.32]} color="#c25a36" ribbon="#f2e3c2" rotY={0.15} />
   <LeafStand pos={[1.70, 0.73, -0.67]} rotY={-0.10} s={0.78} />
   <Candle pos={[0.42, 0.73, -0.33]} h={0.17} />
-  <Plant pos={[2.02, 0, 0.45]} s={1.35} />
+  <Plant pos={[3.05, 0, 0.75]} s={1.35} />
   <DisplayTable pos={[-2.35, 0, 0.35]} rotY={0.30} />
 </group>);
 
 const CounterTalk: React.FC<{t: number}> = ({t}) => {
   const lt = t - 24;
-  const maraTalk = (lt > 1 && lt < 9) || (lt > 13.5 && lt < 20);
-  const gest = maraTalk ? Math.sin(t * 3.2) * 0.10 : 0;
+  const maraAmp = talkAmp(t, MARA_LINES), thanAmp = talkAmp(t, THAN_LINES);
+  const gest = maraAmp > 0 ? Math.sin(t * 3.2) * 0.10 : 0;
   const nod = lt > 20 ? Math.sin((lt - 20) * 4) * 0.05 * Math.exp(-(lt - 20)) : 0;
-  const enter = smooth(seg(lt, 0, 1.6));
-  const tx = lerp(0.4, -1.15, enter), tz = lerp(1.1, 0.55, enter);
+  // concern only while Thanotto hesitates (34.8-40.3), encourage otherwise
+  const concernK = seg(t, 34.6, 35.4) * (1 - seg(t, 40.4, 41.2));
   return (<group>
     <ShopShell />
     <Shadow pos={[0.90, 0.02, -1.37]} sx={1.0} sz={0.5} />
     <Mara pose={{...MARA_SPEAK,
-      face: {...withBlink(blendFace(
-        blendFace(MARA_FACE.welcome, MARA_FACE.concern, seg(lt, 8.5, 10) * (1 - seg(lt, 13, 14.5))),
-        MARA_FACE.encourage, seg(lt, 13.5, 15)), t, 2), ...(maraTalk ? {mouthOpen: 0.3 + Math.abs(Math.sin(t * 7)) * 0.4} : {})},
-      headRoll: 0.05 + 0.04 * seg(lt, 13.5, 15),
+      face: {...withBlink(blendFace(MARA_FACE.encourage, MARA_FACE.concern, concernK), t, 2),
+        mouthOpen: maraAmp * 0.95},
+      headRoll: 0.06, headPitch: 0.03 + (maraAmp > 0 ? Math.sin(t * 2.4) * 0.02 : 0),
       pos: [0.90, GM, -1.38], rotY: -0.32, headYaw: -0.10, gaze: [-0.5, -0.05],
       breathe: Math.sin(t * 1.8),
-      armR: {shoulder: [-1.15 + gest, 0, -0.18], elbow: -0.65 + gest * 0.6,
+      armR: {shoulder: [-1.38 + gest, 0, -0.20], elbow: -0.55 + gest * 0.6,
         wrist: [-0.08, 0, 0.08], curl: 0.22, thumbCurl: 0.25}}} />
-    <Shadow pos={[tx, 0.04, tz + 0.07]} sx={1.1} sz={0.55} />
-    <Thanotto pose={lt < 1.6 ? walkPose(t, tx, tz, 0.9, 0.7)
-      : standPose([-1.15, GT, 0.55], 0.85, {headPitch: 0.10 + nod, headYaw: 0.15,
-          armR: {shoulder: [-0.55, 0, -0.20], elbow: -0.70, curl: 0.7},
-          face: withBlink(blendFace(THANOTTO_FACE.anxious, THANOTTO_FACE.relief, seg(lt, 20, 22.5)), t, 1),
-          headRoll: 0.04 * (1 - seg(lt, 20, 22.5)), breathe: Math.sin(t * 1.6)})}
-      propR={lt > 2 ? <LeafProp s={1.35} /> : undefined} />
+    <Shadow pos={[-1.15, 0.04, 0.62]} sx={1.1} sz={0.55} />
+    <Thanotto pose={standPose([-1.15, GT, 0.55], 0.55, {
+        headPitch: 0.10 + nod, headYaw: 0.35, gaze: [0.7, 0],
+        armR: {shoulder: [-1.30, 0, -0.20], elbow: -1.05, curl: 0.7},
+        face: {...withBlink(blendFace(THANOTTO_FACE.anxious, THANOTTO_FACE.relief, seg(lt, 20, 22.5)), t, 1),
+          mouthOpen: thanAmp * 0.9},
+        headRoll: 0.04 * (1 - seg(lt, 20, 22.5)), breathe: Math.sin(t * 1.6)})}
+      propR={<group rotation={[0, 1.15, 0]}><LeafProp s={1.35} /></group>} />
   </group>);
 };
 
@@ -169,7 +220,7 @@ const Carving: React.FC<{t: number}> = ({t}) => {
   const stroke = Math.sin(lt * 2.6);
   const shavings = Array.from({length: 14}, (_, i) => {
     const ph = (lt * 0.55 + i / 14) % 1;
-    return {x: -0.15 + (i % 5) * 0.07, y: 0.68 - ph * 0.08, z: 0.55 + (i % 3) * 0.05,
+    return {x: -0.10 + (i % 5) * 0.05, y: 0.615 + (1 - ph) * 0.03, z: 0.55 + (i % 3) * 0.04,
       r: i * 1.3 + lt};
   });
   return (<group>
@@ -200,7 +251,7 @@ const Carving: React.FC<{t: number}> = ({t}) => {
         <B key={i} size={[0.07, 0.012, 0.03]} r={0.005} color="#e3c08a"
           pos={[s.x, s.y, s.z - 0.55]} rot={[s.r, s.r * 0.7, 0]} outline={0} />))}
       {/* desk lamp */}
-      <group position={[0.78, 0.60, 0.18]}>
+      <group position={[-0.82, 0.60, -0.20]}>
         <Cyl rt={0.11} rb={0.13} h={0.04} color="#12635f" pos={[0, 0.02, 0]} outline={0.006} />
         <Cyl rt={0.02} rb={0.02} h={0.55} color="#33383f" pos={[-0.08, 0.30, 0]} rot={[0, 0, 0.3]} outline={0.004} />
         <Cyl rt={0.05} rb={0.11} h={0.14} color="#177e7a" pos={[-0.20, 0.58, 0]} rot={[0, 0, 0.55]} outline={0.006} />
@@ -215,25 +266,25 @@ const Carving: React.FC<{t: number}> = ({t}) => {
         <B key={i} size={[0.07, 0.38, 0.07]} r={0.015} color="#77572f" pos={[x, 0.19, z]} outline={0.006} />))}
     </group>
     <Shadow pos={[0, 0.03, 0.1]} sx={1.2} sz={0.7} />
-    <Thanotto pose={{face: withBlink({...THANOTTO_FACE.focused, browRaise: -0.45 + stroke * 0.08}, t, 3), gloveOn: false, pos: [0, 0, -0.12], rotY: 0.12,
+    <Thanotto pose={{face: {...withBlink({...THANOTTO_FACE.focused, browRaise: -0.45 + stroke * 0.08}, t, 3), mouthOpen: talkAmp(t, THAN_LINES) * 0.9}, gloveOn: false, pos: [0, 0, -0.12], rotY: 0.12,
       torsoPitch: 0.05, headPitch: 0.38, headYaw: 0.05, gaze: [0, -0.6],
       breathe: Math.sin(t * 1.5),
       legL: {hip: [-0.80, 0, 0.35], knee: 0.80, ankle: 0.05},
       legR: {hip: [-0.80, 0, -0.35], knee: 0.80, ankle: 0.05},
-      armL: {shoulder: [-1.15, 0, 0.32], elbow: -0.50, wrist: [-0.3, 0, 0], curl: 0.75},
-      armR: {shoulder: [-1.07 + stroke * 0.07, 0, -0.32], elbow: -0.60 + stroke * 0.10,
-        wrist: [-0.3, 0, 0], curl: 0.85}}}
-      propL={<LeafProp />} propR={<KnifeProp />} />
+      armL: {shoulder: [-0.75, -0.9, 0.30], elbow: -1.55, wrist: [-0.3, 0, 0.25], curl: 0.75},
+      armR: {shoulder: [-0.75 + stroke * 0.06, 0.9, -0.30], elbow: -1.55 + stroke * 0.12,
+        wrist: [-1.15, 0, 0], curl: 0.85}}}
+      propL={<group rotation={[0.9, 0.4, 0.9]}><LeafProp s={1.3} /></group>} propR={<group rotation={[0.9, -0.4, -1.9]}><KnifeProp /></group>} />
   </group>);
 };
 
 const Message: React.FC<{t: number}> = ({t}) => {
   const lt = t - 63;
-  const lift = smooth(seg(lt, 0.5, 2.0));
+  const lift = smooth(seg(lt, 0, 1.2));
   return (<group>
     <ShopShell />
     <Shadow pos={[0.90, 0.02, -1.37]} sx={1.0} sz={0.5} />
-    <Mara pose={{...MARA_SPEAK, face: withBlink(MARA_FACE.encourage, t, 2), headRoll: 0.07, pos: [0.90, GM, -1.50], rotY: -0.32,
+    <Mara pose={{...MARA_SPEAK, face: {...withBlink(MARA_FACE.encourage, t, 2), mouthOpen: 0}, headRoll: 0.07, pos: [0.90, GM, -1.50], rotY: -0.32,
       headYaw: -0.10, gaze: [-0.5, -0.05], breathe: Math.sin(t * 1.8)}} />
     <Shadow pos={[-0.9, 0.04, 0.62]} sx={1.1} sz={0.55} />
     <Thanotto pose={standPose([-0.9, GT, 0.55], 0.35, {
@@ -249,10 +300,10 @@ const Message: React.FC<{t: number}> = ({t}) => {
 
 // ---- camera ----
 const CAMS: {a: V3; b: V3; la: V3; lb: V3; fov: number; bg: string}[] = [
-  {a: [-1.2, 1.7, 8.2], b: [0.4, 1.62, 7.6], la: [-0.6, 1.35, -0.4], lb: [0.7, 1.35, -0.4], fov: 42, bg: '#a8d8d4'},
-  {a: [0.4, 1.62, 7.6], b: [1.5, 1.5, 5.4], la: [0.7, 1.35, -0.4], lb: [1.6, 1.25, -0.4], fov: 42, bg: '#a8d8d4'},
+  {a: [-0.7, 1.55, 6.3], b: [0.7, 1.5, 5.8], la: [-0.5, 1.25, -0.4], lb: [0.8, 1.25, -0.4], fov: 42, bg: '#a8d8d4'},
+  {a: [0.7, 1.5, 5.8], b: [1.55, 1.45, 4.9], la: [0.8, 1.25, -0.4], lb: [1.65, 1.2, -0.5], fov: 42, bg: '#a8d8d4'},
   {a: [-0.4, 1.5, 5.2], b: [0.1, 1.42, 4.6], la: [-0.1, 1.05, -0.4], lb: [0.05, 1.02, -0.4], fov: 42, bg: '#e8d3ac'},
-  {a: [1.15, 1.55, 3.1], b: [0.85, 1.42, 2.7], la: [0, 0.95, 0.25], lb: [0, 0.92, 0.3], fov: 40, bg: '#e9d6ae'},
+  {a: [0.85, 1.42, 2.65], b: [0.65, 1.34, 2.4], la: [0, 0.88, 0.3], lb: [0, 0.86, 0.32], fov: 40, bg: '#e9d6ae'},
   {a: [-0.2, 1.5, 5.0], b: [0.15, 1.44, 4.7], la: [-0.1, 1.05, -0.4], lb: [0.05, 1.02, -0.4], fov: 42, bg: '#e8d3ac'},
 ];
 const BOUNDS = [0, 16, 24, 48, 63, 78];
@@ -262,6 +313,15 @@ const CamRig: React.FC<{t: number}> = ({t}) => {
   React.useEffect(() => {
     let i = 0;
     while (i < 4 && t >= BOUNDS[i + 1]) i++;
+    if (i === 1 && t >= 21) { // motivated cut through the door to interior
+      const k2 = smooth(seg(t, 21, 24));
+      camera.position.set(...lerp3([0.2, 1.55, 6.4], [-0.4, 1.5, 5.2], k2));
+      (camera as THREE.PerspectiveCamera).fov = 42;
+      camera.lookAt(...lerp3([0.95, 1.0, -0.4], [-0.1, 1.05, -0.4], k2));
+      camera.updateProjectionMatrix();
+      advance(performance.now());
+      return;
+    }
     const c = CAMS[i];
     const k = smooth(seg(t, BOUNDS[i], BOUNDS[i + 1]));
     camera.position.set(...lerp3(c.a, c.b, k));
@@ -278,6 +338,7 @@ const Hud: React.FC<{t: number}> = ({t}) => {
   const order = t >= 27 && t < 38;
   const msg = t >= 65 && t < 75.5;
   const end = t >= 75.5;
+  const endK = Math.min(1, Math.max(0, (t - 75.5) / 1.2));
   const card: React.CSSProperties = {position: 'absolute', right: 64, top: 56, width: 560,
     background: 'rgba(253,246,227,0.97)', borderRadius: 28, padding: '30px 36px',
     boxShadow: '0 18px 50px rgba(20,30,30,0.35)', fontFamily: 'system-ui, sans-serif',
@@ -295,11 +356,11 @@ const Hud: React.FC<{t: number}> = ({t}) => {
       <div style={{fontSize: 40, marginTop: 8}}>They asked for three more.</div>
     </div>}
     {end && <div style={{position: 'absolute', inset: 0, display: 'flex',
-      alignItems: 'center', justifyContent: 'center', background: 'rgba(18,40,42,0.45)'}}>
+      alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '6%', background: `rgba(18,40,42,${0.55 * endK})`, opacity: endK}}>
       <div style={{textAlign: 'center', fontFamily: 'Georgia, serif', color: '#fdf6e3',
         textShadow: '0 4px 24px rgba(0,0,0,0.6)'}}>
-        <div style={{fontSize: 76, fontWeight: 700}}>Day 4</div>
-        <div style={{fontSize: 40, marginTop: 12}}>Someone, somewhere, is holding my work.</div>
+        <div style={{fontSize: 96, fontWeight: 700}}>Day 4</div>
+        <div style={{fontSize: 46, marginTop: 12}}>Someone, somewhere, is holding my work.</div>
       </div>
     </div>}
   </>);
@@ -313,7 +374,7 @@ export const Ep2DemoScene: React.FC = () => {
   return (
     <AbsoluteFill style={{background: CAMS[segIdx].bg}}>
       <ThreeCanvas width={width} height={height}
-        camera={{position: CAMS[segIdx].a, fov: CAMS[segIdx].fov}}
+        camera={{position: CAMS[segIdx].a, fov: CAMS[segIdx].fov, near: 0.5, far: 60}}
         gl={{antialias: true}} onCreated={({gl}) => { gl.toneMapping = THREE.NoToneMapping; }}>
         <CamRig t={t} />
         <hemisphereLight args={['#fff2dd', '#8a7a63', 0.95]} />

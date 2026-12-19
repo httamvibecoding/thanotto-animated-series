@@ -102,7 +102,7 @@ export const Shadow: React.FC<{pos: V3; sx?: number; sz?: number; op?: number}> 
 ({pos, sx = 1, sz = 0.5, op = 0.30}) => (
   <mesh position={pos} rotation={[-Math.PI / 2, 0, 0]} scale={[sx, sz, 1]}>
     <circleGeometry args={[0.55, 32]} />
-    <meshBasicMaterial color="#4a3421" transparent opacity={op} depthWrite={false} />
+    <meshBasicMaterial color="#4a3421" transparent opacity={op} depthWrite={false} polygonOffset polygonOffsetFactor={-2} />
   </mesh>
 );
 
@@ -158,7 +158,7 @@ export const ShelfUnit: React.FC<{pos: V3; w?: number; seed?: number}> = ({pos, 
       <B key={s} size={[0.07, 2.3, 0.34]} r={0.015} color="#12635f"
         pos={[s * (w / 2 - 0.035), 1.15, 0]} outline={0.007} />
     ))}
-    <B size={[w, 2.3, 0.04]} r={0.01} color="#0f5450" pos={[0, 1.15, -0.16]} outline={0} />
+    <B size={[w, 2.3, 0.04]} r={0.01} color="#0f5450" pos={[0, 1.15, -0.185]} outline={0} />
     {[0.06, 0.66, 1.26, 1.86, 2.28].map((y, i) => (
       <B key={i} size={[w, 0.055, 0.36]} r={0.012} color="#8a6844" pos={[0, y, 0]} outline={0.006} />
     ))}
@@ -205,7 +205,7 @@ export const Counter: React.FC<{pos: V3; w?: number}> = ({pos, w = 2.2}) => (
     <B size={[w, 0.66, 0.60]} r={0.02} color="#177e7a" pos={[0, 0.33, 0]} outline={0.008} />
     {[-0.66, 0, 0.66].map((fx, i) => (
       <B key={i} size={[w * 0.26, 0.46, 0.03]} r={0.012} color="#12635f"
-        pos={[fx * (w / 2.2), 0.34, 0.305]} outline={0.005} />
+        pos={[fx * (w / 2.2), 0.34, 0.325]} outline={0.005} />
     ))}
     <B size={[w + 0.16, 0.07, 0.74]} r={0.02} color="#a8743f" pos={[0, 0.695, 0]} outline={0.007} />
     <B size={[w, 0.09, 0.62]} r={0.012} color="#0f5450" pos={[0, 0.045, 0]} outline={0.006} />
@@ -249,8 +249,8 @@ export const InteriorShell: React.FC<{backZ: number; halfW: number; wall?: strin
       <meshBasicMaterial map={floorTex()} />
     </mesh>
     <B size={[halfW * 2 + 1.2, 3.9, 0.18]} r={0.02} color={wall} pos={[0, 1.95, backZ]} outline={0} />
-    <B size={[halfW * 2 + 1.2, 1.05, 0.06]} r={0.01} color="#177e7a" pos={[0, 0.525, backZ + 0.11]} outline={0} />
-    <B size={[halfW * 2 + 1.2, 0.09, 0.08]} r={0.015} color="#12635f" pos={[0, 1.09, backZ + 0.11]} outline={0.005} />
+    <B size={[halfW * 2 + 1.2, 1.05, 0.06]} r={0.01} color="#177e7a" pos={[0, 0.525, backZ + 0.145]} outline={0} />
+    <B size={[halfW * 2 + 1.2, 0.09, 0.08]} r={0.015} color="#12635f" pos={[0, 1.09, backZ + 0.15]} outline={0.005} />
     {([1, -1] as const).map((s) => (
       <group key={s}>
         <B size={[0.18, 3.9, 7.5]} r={0.02} color="#e8d3ac" pos={[s * halfW, 1.95, backZ + 3.4]} outline={0} />
@@ -269,10 +269,10 @@ export const Rug: React.FC<{pos: V3; sx?: number; sz?: number}> = ({pos, sx = 2.
     <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[sx, sz, 1]}>
       <circleGeometry args={[0.72, 40]} /><meshBasicMaterial color="#c25a36" />
     </mesh>
-    <mesh position={[0, 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[sx * 0.86, sz * 0.86, 1]}>
+    <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[sx * 0.86, sz * 0.86, 1]}>
       <circleGeometry args={[0.72, 40]} /><meshBasicMaterial color="#e0a458" />
     </mesh>
-    <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[sx * 0.70, sz * 0.70, 1]}>
+    <mesh position={[0, 0.028, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[sx * 0.70, sz * 0.70, 1]}>
       <circleGeometry args={[0.72, 40]} /><meshBasicMaterial color="#177e7a" />
     </mesh>
   </group>
@@ -505,8 +505,8 @@ export const StreetScene: React.FC<{hideChars?: boolean}> = ({hideChars}) => (
     {/* planters, bicycle, street tree */}
     <Plant pos={[-2.15, 0, -0.35]} s={1.45} />
     <Plant pos={[2.58, 0, -0.35]} s={1.45} pot="#177e7a" />
-    <Shadow pos={[-2.85, 0.014, 0.18]} sx={1.9} sz={0.55} op={0.26} />
-    <Bicycle pos={[-2.85, 0, 0.18]} />
+    <Shadow pos={[-2.85, 0.014, -0.15]} sx={1.9} sz={0.55} op={0.26} />
+    <Bicycle pos={[-2.85, 0, -0.22]} />
     <group position={[3.30, 0, 0.75]} scale={0.88}>
       <Cyl rt={0.09} rb={0.13} h={1.55} color="#6e4a2f" pos={[0, 0.775, 0]} outline={0.007} />
       <Sph r={0.62} color="#2e7d5b" pos={[0, 2.05, 0]} outline={0.007} />

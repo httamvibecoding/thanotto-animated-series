@@ -211,8 +211,8 @@ const Head: React.FC<{face: FaceParams; gaze: [number, number]}> = ({face, gaze}
     ))}
     {/* mouth */}
     {face.mouthOpen > 0.06 && (
-      <Sph r={0.045} color="#6b352a" pos={[0, -0.205, 0.325]}
-        scale={[1.25 * face.mouthWidth, 0.2 + face.mouthOpen * 0.75, 0.4]} outline={0.005} />
+      <Sph r={0.060} color="#6b352a" pos={[0, -0.208, 0.328]}
+        scale={[1.3 * face.mouthWidth, 0.18 + face.mouthOpen * 1.05, 0.4]} outline={0.005} />
     )}
     <Tor R={0.074 * face.mouthWidth} t={0.012}
       arc={Math.PI * (0.42 + Math.abs(face.mouthCurve) * 0.38)} color={MR.lip}

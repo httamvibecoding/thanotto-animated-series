@@ -171,7 +171,7 @@ export function validatePose(c:PoseCase):Issue[]{
       // thighs legitimately meet hips; upper arms meet torso at shoulder
       if(bn==='hips'&&name.startsWith('thigh')) continue;
       if(bn==='torso'&&name.startsWith('thigh')) continue;
-      const pen=capsuleObbPen(a,b,r*0.78,cen,half,bm,skip);
+      const pen=capsuleObbPen(a,b,r*0.78,cen,half,bm,bn==='torso'&&name.startsWith('upperArm')?0.55:skip); // shoulder joint is embedded in torso
       if(pen>0.028) push(name,bn,`penetrates ${bn} by ~${(pen*100).toFixed(1)}cm`);
     }
     for(const f of c.furniture??[]){
