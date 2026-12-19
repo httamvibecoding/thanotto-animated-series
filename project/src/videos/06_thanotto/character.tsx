@@ -300,7 +300,7 @@ const Head: React.FC<{face: FaceParams; gaze: [number, number]}> = ({face, gaze}
       {/* mouth */}
       {face.mouthOpen > 0.06 && (
         <Sph r={0.062} color="#4a3a44" pos={[0, -0.248, 0.328]}
-          scale={[1.0 * face.mouthWidth, 0.22 + face.mouthOpen * 1.15, 0.4]} outline={0.005} />
+          scale={[1.45 * face.mouthWidth, 0.16 + face.mouthOpen * 0.55, 0.4]} outline={0.005} />
       )}
       <Tor R={0.062 * face.mouthWidth} t={0.0095}
         arc={Math.PI * (0.45 + Math.abs(face.mouthCurve) * 0.35)} color="#4a3f52"
@@ -336,7 +336,7 @@ export const Thanotto: React.FC<{pose?: ThanottoPose; propL?: React.ReactNode; p
         <Tor R={0.26} t={0.095} color={TN.scarf} pos={[0, 0.42, 0.02]} rot={[Math.PI / 2 - 0.12, 0, 0.05]} scale={[1.22, 1, 0.95]} outline={0.008} />
         <Tor R={0.245} t={0.075} color={TN.scarfDark} pos={[0.02, 0.46, 0.0]} rot={[Math.PI / 2 + 0.08, 0, -0.08]} scale={[1.18, 1, 0.92]} outline={0.007} />
         {/* scarf tail on chest (character right, viewer left like concept) */}
-        <group position={[-0.145, 0.44, 0.235]} rotation={[0.06, 0, (pose.scarfTailSwing ?? 0) + 0.04]}>
+        <group position={[-0.145, 0.44, 0.260]} rotation={[0.06, 0, (pose.scarfTailSwing ?? 0) + 0.04]}>
           <B size={[0.135, 0.50, 0.045]} r={0.02} color={TN.scarf} pos={[0, -0.24, 0]} outline={0.007} />
           {/* frayed end */}
           {[-0.055, -0.02, 0.018, 0.052].map((x, i) => (

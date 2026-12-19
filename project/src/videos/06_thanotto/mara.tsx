@@ -28,7 +28,8 @@ const gradientMap = (() => {
 const matCache = new Map<string, THREE.MeshToonMaterial>();
 const toonMat = (color: string) => {
   let m = matCache.get(color);
-  if (!m) { m = new THREE.MeshToonMaterial({color: new THREE.Color(color), gradientMap}); matCache.set(color, m); }
+  if (!m) { m = new THREE.MeshToonMaterial({color: new THREE.Color(color), gradientMap,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1}); matCache.set(color, m); }
   return m;
 };
 const outlineMat = (thick: number) => new THREE.ShaderMaterial({
@@ -122,7 +123,7 @@ const Arm: React.FC<{side: 1 | -1; pose: MArmPose; handProp?: React.ReactNode}> 
       {/* cream sleeve rolled to above the elbow (per ep2 plan) */}
       <Cyl rt={0.112} rb={0.120} h={0.27} color={MR.top} pos={[side * 0.01, -0.12, 0]} rot={[0, 0, side * 0.06]} outline={0.008} />
       {/* rolled cuff band */}
-      <Cyl rt={0.124} rb={0.124} h={0.07} color={MR.topDark} pos={[side * 0.018, -0.265, 0]} rot={[0, 0, side * 0.06]} outline={0.007} />
+      <Cyl rt={0.132} rb={0.132} h={0.07} color={MR.topDark} pos={[side * 0.018, -0.265, 0]} rot={[0, 0, side * 0.06]} outline={0.007} />
       {/* bare upper-arm end into elbow */}
       <Cyl rt={0.082} rb={0.078} h={0.10} color={MR.skin} pos={[side * 0.022, -0.315, 0]} outline={0.007} />
       <group position={[0, -0.345, 0]} rotation={[pose.elbow ?? -0.12, 0, 0]}>
@@ -144,7 +145,7 @@ const Leg: React.FC<{side: 1 | -1; pose: MLegPose}> = ({side, pose}) => (
     <group position={[0, -0.26, 0]} rotation={[pose.knee ?? 0, 0, 0]}>
       <Cyl rt={0.140} rb={0.152} h={0.20} color={MR.pants} pos={[0, -0.09, 0]} outline={0.008} />
       {/* trouser hem */}
-      <Cyl rt={0.154} rb={0.154} h={0.035} color={MR.pantsDark} pos={[0, -0.182, 0]} outline={0.006} />
+      <Cyl rt={0.162} rb={0.162} h={0.035} color={MR.pantsDark} pos={[0, -0.182, 0]} outline={0.006} />
       <group position={[0, -0.215, 0]} rotation={[pose.ankle ?? 0, 0, 0]}>
         <B size={[0.21, 0.10, 0.33]} r={0.045} color={MR.shoe} pos={[0, -0.05, 0.045]} outline={0.008} />
         <B size={[0.20, 0.032, 0.32]} r={0.014} color={MR.sole} pos={[0, -0.098, 0.038]} outline={0.006} />
@@ -212,7 +213,7 @@ const Head: React.FC<{face: FaceParams; gaze: [number, number]}> = ({face, gaze}
     {/* mouth */}
     {face.mouthOpen > 0.06 && (
       <Sph r={0.060} color="#6b352a" pos={[0, -0.208, 0.328]}
-        scale={[1.3 * face.mouthWidth, 0.18 + face.mouthOpen * 1.05, 0.4]} outline={0.005} />
+        scale={[1.5 * face.mouthWidth, 0.15 + face.mouthOpen * 0.55, 0.4]} outline={0.005} />
     )}
     <Tor R={0.074 * face.mouthWidth} t={0.012}
       arc={Math.PI * (0.42 + Math.abs(face.mouthCurve) * 0.38)} color={MR.lip}
@@ -238,26 +239,26 @@ export const Mara: React.FC<{pose?: MaraPose; propL?: React.ReactNode; propR?: R
             {/* cream top */}
             <B size={[0.60, 0.58, 0.42]} r={0.10} color={MR.top} pos={[0, 0.27, 0]} outline={0.010} />
             {/* teal apron: bib + skirt panels on the front, clear of the arms */}
-            <B size={[0.40, 0.36, 0.045]} r={0.02} color={MR.apron} pos={[0, 0.315, 0.205]} rot={[0.03, 0, 0]} outline={0.007} />
-            <B size={[0.48, 0.42, 0.045]} r={0.02} color={MR.apron} pos={[0, -0.05, 0.215]} rot={[-0.02, 0, 0]} outline={0.007} />
+            <B size={[0.40, 0.36, 0.045]} r={0.02} color={MR.apron} pos={[0, 0.315, 0.240]} rot={[0.03, 0, 0]} outline={0.007} />
+            <B size={[0.48, 0.42, 0.045]} r={0.02} color={MR.apron} pos={[0, -0.05, 0.250]} rot={[-0.02, 0, 0]} outline={0.007} />
             {/* apron neck straps over the shoulders */}
             {([1, -1] as const).map((s) => (
               <B key={s} size={[0.065, 0.30, 0.03]} r={0.012} color={MR.apronDark}
-                pos={[s * 0.14, 0.52, 0.185]} rot={[0.42, 0, s * 0.05]} outline={0.005} />
+                pos={[s * 0.14, 0.52, 0.215]} rot={[0.42, 0, s * 0.05]} outline={0.005} />
             ))}
             {/* waist band + tie ends at the sides */}
-            <B size={[0.52, 0.07, 0.05]} r={0.015} color={MR.apronDark} pos={[0, 0.145, 0.215]} outline={0.006} />
+            <B size={[0.52, 0.07, 0.05]} r={0.015} color={MR.apronDark} pos={[0, 0.145, 0.270]} outline={0.006} />
             {([1, -1] as const).map((s) => (
               <B key={s} size={[0.05, 0.20, 0.03]} r={0.012} color={MR.apronDark}
                 pos={[s * 0.315, 0.045, 0.10]} rot={[0, s * 0.5, s * 0.12]} outline={0.005} />
             ))}
             {/* divided front pocket with a pencil tucked in */}
-            <B size={[0.27, 0.17, 0.035]} r={0.015} color={MR.apronDark} pos={[0, -0.11, 0.245]} outline={0.006} />
-            <B size={[0.018, 0.14, 0.012]} r={0.005} color={MR.apronLight} pos={[0, -0.11, 0.265]} outline={0} />
+            <B size={[0.27, 0.17, 0.035]} r={0.015} color={MR.apronDark} pos={[0, -0.11, 0.285]} outline={0.006} />
+            <B size={[0.018, 0.14, 0.012]} r={0.005} color={MR.apronLight} pos={[0, -0.11, 0.305]} outline={0} />
             <Cyl rt={0.011} rb={0.011} h={0.15} seg={8} color="#e0a458"
-              pos={[0.075, 0.02, 0.255]} rot={[0, 0, -0.14]} outline={0.004} />
+              pos={[0.075, 0.02, 0.295]} rot={[0, 0, -0.14]} outline={0.004} />
             {/* small cream leaf badge on the bib (shop mark) */}
-            <Sph r={0.045} color="#f2e3c2" pos={[-0.11, 0.40, 0.235]} scale={[0.62, 1, 0.28]} rot={[0, 0, 0.5]} outline={0.004} />
+            <Sph r={0.045} color="#f2e3c2" pos={[-0.11, 0.40, 0.270]} scale={[0.62, 1, 0.28]} rot={[0, 0, 0.5]} outline={0.004} />
           </group>
           <group position={[0, -0.50, 0]}>
             <Arm side={-1} pose={pose.armR ?? {}} handProp={propR} />

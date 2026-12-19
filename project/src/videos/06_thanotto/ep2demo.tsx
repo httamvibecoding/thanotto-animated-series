@@ -198,18 +198,18 @@ const CounterTalk: React.FC<{t: number}> = ({t}) => {
     <Shadow pos={[0.90, 0.02, -1.37]} sx={1.0} sz={0.5} />
     <Mara pose={{...MARA_SPEAK,
       face: {...withBlink(blendFace(MARA_FACE.encourage, MARA_FACE.concern, concernK), t, 2),
-        mouthOpen: maraAmp * 0.95},
+        mouthOpen: maraAmp * 0.62},
       headRoll: 0.06, headPitch: 0.03 + (maraAmp > 0 ? Math.sin(t * 2.4) * 0.02 : 0),
       pos: [0.90, GM, -1.38], rotY: -0.32, headYaw: -0.10, gaze: [-0.5, -0.05],
       breathe: Math.sin(t * 1.8),
       armR: {shoulder: [-1.38 + gest, 0, -0.20], elbow: -0.55 + gest * 0.6,
         wrist: [-0.08, 0, 0.08], curl: 0.22, thumbCurl: 0.25}}} />
     <Shadow pos={[-1.15, 0.04, 0.62]} sx={1.1} sz={0.55} />
-    <Thanotto pose={standPose([-1.15, GT, 0.55], 0.55, {
-        headPitch: 0.10 + nod, headYaw: 0.35, gaze: [0.7, 0],
+    <Thanotto pose={standPose([-1.15, GT, 0.55], 0.12, {
+        headPitch: 0.06 + nod, headYaw: 0.38, gaze: [0.85, 0],
         armR: {shoulder: [-1.30, 0, -0.20], elbow: -1.05, curl: 0.7},
         face: {...withBlink(blendFace(THANOTTO_FACE.anxious, THANOTTO_FACE.relief, seg(lt, 20, 22.5)), t, 1),
-          mouthOpen: thanAmp * 0.9},
+          mouthOpen: thanAmp * 0.62},
         headRoll: 0.04 * (1 - seg(lt, 20, 22.5)), breathe: Math.sin(t * 1.6)})}
       propR={<group rotation={[0, 1.15, 0]}><LeafProp s={1.35} /></group>} />
   </group>);
@@ -266,7 +266,7 @@ const Carving: React.FC<{t: number}> = ({t}) => {
         <B key={i} size={[0.07, 0.38, 0.07]} r={0.015} color="#77572f" pos={[x, 0.19, z]} outline={0.006} />))}
     </group>
     <Shadow pos={[0, 0.03, 0.1]} sx={1.2} sz={0.7} />
-    <Thanotto pose={{face: {...withBlink({...THANOTTO_FACE.focused, browRaise: -0.45 + stroke * 0.08}, t, 3), mouthOpen: talkAmp(t, THAN_LINES) * 0.9}, gloveOn: false, pos: [0, 0, -0.12], rotY: 0.12,
+    <Thanotto pose={{face: {...withBlink({...THANOTTO_FACE.focused, browRaise: -0.45 + stroke * 0.08}, t, 3), mouthOpen: talkAmp(t, THAN_LINES) * 0.62}, gloveOn: false, pos: [0, 0, -0.12], rotY: 0.12,
       torsoPitch: 0.05, headPitch: 0.38, headYaw: 0.05, gaze: [0, -0.6],
       breathe: Math.sin(t * 1.5),
       legL: {hip: [-0.80, 0, 0.35], knee: 0.80, ankle: 0.05},
@@ -302,7 +302,7 @@ const Message: React.FC<{t: number}> = ({t}) => {
 const CAMS: {a: V3; b: V3; la: V3; lb: V3; fov: number; bg: string}[] = [
   {a: [-0.7, 1.55, 6.3], b: [0.7, 1.5, 5.8], la: [-0.5, 1.25, -0.4], lb: [0.8, 1.25, -0.4], fov: 42, bg: '#a8d8d4'},
   {a: [0.7, 1.5, 5.8], b: [1.55, 1.45, 4.9], la: [0.8, 1.25, -0.4], lb: [1.65, 1.2, -0.5], fov: 42, bg: '#a8d8d4'},
-  {a: [-0.4, 1.5, 5.2], b: [0.1, 1.42, 4.6], la: [-0.1, 1.05, -0.4], lb: [0.05, 1.02, -0.4], fov: 42, bg: '#e8d3ac'},
+  {a: [-0.55, 1.45, 4.15], b: [-0.15, 1.40, 3.85], la: [-0.05, 1.08, -0.4], lb: [0.0, 1.05, -0.4], fov: 42, bg: '#e8d3ac'},
   {a: [0.85, 1.42, 2.65], b: [0.65, 1.34, 2.4], la: [0, 0.88, 0.3], lb: [0, 0.86, 0.32], fov: 40, bg: '#e9d6ae'},
   {a: [-0.2, 1.5, 5.0], b: [0.15, 1.44, 4.7], la: [-0.1, 1.05, -0.4], lb: [0.05, 1.02, -0.4], fov: 42, bg: '#e8d3ac'},
 ];
