@@ -52,3 +52,5 @@ first-viewer frame QC.
 
 ## Subtitle style (Jhon, 2026-12-20)
 Style 2 "cinematic yellow": bold yellow #FFD54A text, black stroke, no backing box, final overlay layer. Applies from full ep2 onward.
+
+Subtitle rule (Jhon, 2026-12-20): from ep3 onward, subtitles only when characters converse with each other; no subtitles for inner narration/voiceover. Ep2 unchanged.
