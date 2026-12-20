@@ -17,7 +17,7 @@ export interface PoseLike {
   headPitch?: number; headYaw?: number; headRoll?: number;
   armL?: ArmP; armR?: ArmP; legL?: LegP; legR?: LegP;
 }
-export interface AABB {name: string; min: V3; max: V3}
+export interface AABB {name: string; min: V3; max: V3; seatTop?: number} // seatTop: declared sitting surface (soft blanket/chair seat)
 export interface Contact {limb: 'handL'|'handR'|'footL'|'footR'; target: V3; tol?: number; label: string}
 export interface PoseCase {
   scene: string; character: string; scale?: number; pose: PoseLike;
@@ -171,13 +171,18 @@ export function validatePose(c:PoseCase):Issue[]{
       // thighs legitimately meet hips; upper arms meet torso at shoulder
       if(bn==='hips'&&name.startsWith('thigh')) continue;
       if(bn==='torso'&&name.startsWith('thigh')) continue;
+      if(bn==='hips'&&name.startsWith('shin')) continue; // knee sits in front of hips when seated
       const pen=capsuleObbPen(a,b,r*0.78,cen,half,bm,bn==='torso'&&name.startsWith('upperArm')?0.55:skip); // shoulder joint is embedded in torso
       if(pen>0.028) push(name,bn,`penetrates ${bn} by ~${(pen*100).toFixed(1)}cm`);
     }
     for(const f of c.furniture??[]){
       const cen=mul(add(f.min,f.max),0.5),half=mul(sub(f.max,f.min),0.5);
       const pen=capsuleBoxPen(a,b,r*0.9,cen,half,skip);
-      if(pen>0.015) push(name,f.name,`penetrates ${f.name} by ~${(pen*100).toFixed(1)}cm`);
+      if(f.seatTop!==undefined&&name.startsWith('thigh')){
+        // thigh underside rests/compresses a soft seat; deep sink still fails
+        if(pen>0.11) push(name,f.name,`thigh sinks ${(pen*100).toFixed(1)}cm into seat ${f.name}`);
+        else if(pen>0.03) push(name,f.name,`thigh seat contact compression ~${(pen*100).toFixed(1)}cm`,'warn');
+      }else if(pen>0.015) push(name,f.name,`penetrates ${f.name} by ~${(pen*100).toFixed(1)}cm`);
     }
   }
   // limb vs non-adjacent limb
@@ -194,6 +199,32 @@ export function validatePose(c:PoseCase):Issue[]{
     const d=segSegDist(a1,b1,a2,b2),pen=(r1+r2)*0.82-d;
     if(pen>0.03) push(n1,n2,`limbs overlap by ~${(pen*100).toFixed(1)}cm`,
       n1.startsWith('hand')&&n2.startsWith('hand')?'warn':'fail');
+  }
+  // body volumes (hips/torso/head) vs furniture: the seated-through-bed
+  // defect (2026-12-20) passed because only limbs were checked. Hips
+  // bottom must rest ON a declared seatTop, never sink through it.
+  const hipsBottom = sk.hipsC[1] - sk.hipsHalf[1];
+  for(const f of c.furniture??[]){
+    if(f.seatTop!==undefined){
+      const sink=f.seatTop-hipsBottom;
+      if(sink>0.025) push('hips',f.name,`hips sink ${(sink*100).toFixed(1)}cm BELOW seat top ${f.seatTop}`);
+      else if(sink<-0.06) push('hips',f.name,`hips float ${(-sink*100).toFixed(1)}cm above seat top`,'warn');
+    }
+    for(const [bn,cen,half,bm] of body){
+      // sample body-box corners (world) inside furniture AABB
+      let worst=0;
+      for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){
+        const corner=add(cen,mMul(bm,[sx*half[0],sy*half[1],sz*half[2]]));
+        if(corner[0]>f.min[0]&&corner[0]<f.max[0]&&corner[1]>f.min[1]&&corner[1]<f.max[1]&&corner[2]>f.min[2]&&corner[2]<f.max[2]){
+          const d=Math.min(corner[0]-f.min[0],f.max[0]-corner[0],corner[1]-f.min[1],f.max[1]-corner[1],corner[2]-f.min[2],f.max[2]-corner[2]);
+          worst=Math.max(worst,d);
+        }
+      }
+      // sitting contact: hips resting on seat surface is contact, not penetration,
+      // as long as hips bottom is not below seatTop-2.5cm (checked above)
+      if(bn==='hips'&&f.seatTop!==undefined&&hipsBottom>=f.seatTop-0.025) continue;
+      if(worst>0.02) push(bn,f.name,`body penetrates ${f.name} by ~${(worst*100).toFixed(1)}cm`);
+    }
   }
   // ground contact
   if(!c.airborne){

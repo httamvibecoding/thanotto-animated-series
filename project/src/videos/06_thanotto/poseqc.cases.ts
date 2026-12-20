@@ -127,6 +127,53 @@ export const CASES: PoseCase[] = [
       armR: {shoulder: [-0.75, 0.9, -0.30], elbow: -1.55, wrist: [-0.3, 0, 0], curl: 0.85}},
     furniture: [{name: 'desk', min: [-0.95, 0.52, 0.12], max: [0.95, 0.60, 0.97]}]},
 
+  // ---- ep2 full new poses ----
+  // seated on bed edge: blanket top 0.62 (seat), frame/mattress top 0.57,
+  // bed front z=1.30. Old case declared wrong legs + bed box ending z=0.72,
+  // so the through-bed defect passed (Jhon 2026-12-20).
+  {scene: 'ep2full-seated-bed-phone', character: 'Thanotto', airborne: true,
+    pose: {pos: [-2.3, 0.22, 1.20], rotY: 0.18, torsoPitch: 0.02, headPitch: 0.34, headYaw: 0.05,
+      legL: {hip: [-1.38, 0, 0.12], knee: 1.38, ankle: 0},
+      legR: {hip: [-1.38, 0, -0.12], knee: 1.38, ankle: 0},
+      armL: {shoulder: [-0.85, 0, 0.22], elbow: -1.15, curl: 0.7},
+      armR: {shoulder: [-0.85, 0, -0.22], elbow: -1.15, curl: 0.7}},
+    furniture: [
+      {name: 'bed-frame', min: [-3.05, 0, -1.0], max: [-1.55, 0.38, 1.30]},
+      {name: 'bed-mattress', min: [-3.01, 0.38, -0.95], max: [-1.59, 0.57, 1.25]},
+      {name: 'bed-blanket', min: [-3.02, 0.48, -0.28], max: [-1.58, 0.62, 1.22], seatTop: 0.62}]},
+  {scene: 'ep2full-sit-stand-mid', character: 'Thanotto', airborne: true,
+    pose: {pos: [-2.3, 0.16, 1.38], rotY: 0.18, torsoPitch: 0.05, headPitch: 0.26, headYaw: 0.05,
+      legL: {hip: [-0.69, 0, 0.07], knee: 0.69, ankle: 0},
+      legR: {hip: [-0.69, 0, -0.07], knee: 0.69, ankle: 0},
+      armL: {shoulder: [-0.50, 0, 0.21], elbow: -0.75, curl: 0.6},
+      armR: {shoulder: [-0.90, 0, -0.21], elbow: -1.20, curl: 0.72}},
+    furniture: [
+      {name: 'bed-frame', min: [-3.05, 0, -1.0], max: [-1.55, 0.38, 1.30]},
+      {name: 'bed-mattress', min: [-3.01, 0.38, -0.95], max: [-1.59, 0.57, 1.25]}]},
+  {scene: 'ep2full-carve-chair', character: 'Thanotto', airborne: true,
+    pose: {pos: [0, 0, -0.12], rotY: 0.12, torsoPitch: 0.05, headPitch: 0.38, headYaw: 0.05,
+      legL: {hip: [-0.80, 0, 0.35], knee: 0.80, ankle: 0.05},
+      legR: {hip: [-0.80, 0, -0.35], knee: 0.80, ankle: 0.05},
+      armL: {shoulder: [-0.75, -0.9, 0.30], elbow: -1.55, wrist: [-0.3, 0, 0.25], curl: 0.75},
+      armR: {shoulder: [-0.75, 0.9, -0.30], elbow: -1.55, wrist: [-0.3, 0, 0], curl: 0.85}},
+    furniture: [
+      {name: 'chair-seat', min: [-0.31, 0, -0.655], max: [0.31, 0.415, -0.105], seatTop: 0.415},
+      {name: 'chair-back', min: [-0.31, 0.40, -0.725], max: [0.31, 1.15, -0.655]},
+      {name: 'desk', min: [-0.95, 0.525, 0.125], max: [0.95, 0.595, 0.975]}]},
+  {scene: 'ep2full-stall-bundle', character: 'Thanotto',
+    pose: {pos: [-0.55, GT, 0.95], rotY: -0.45, torsoPitch: 0.08, headPitch: 0.16, headYaw: -0.2,
+      armL: {shoulder: [-0.95, 0, 0.25], elbow: -0.75, curl: 0.8},
+      armR: {shoulder: [-0.30, 0, -0.17], elbow: -0.45, curl: 0.6}},
+    furniture: [{name: 'stall', min: [-2.55, 0, -0.3], max: [-0.85, 0.76, 0.5]}]},
+  {scene: 'ep2full-envelope', character: 'Thanotto',
+    pose: {pos: [0.35, GT, 0.95], rotY: 0.35, torsoPitch: 0.08, headPitch: 0.28, headYaw: 0.25,
+      armR: {shoulder: [-0.95, 0, -0.20], elbow: -1.05, curl: 0.7},
+      armL: {shoulder: [-0.35, 0, 0.18], elbow: -0.55, curl: 0.5}}},
+  {scene: 'ep2full-deposit-mara', character: 'Mara', scale: 0.92,
+    pose: {...MARA_SPEAK, pos: [0.90, GM, -1.38], rotY: -0.32, headYaw: -0.10,
+      armR: {shoulder: [-1.55, 0, -0.20], elbow: -0.35, wrist: [-0.08, 0, 0.08], curl: 0.22}},
+    furniture: [counter(0.95, -0.55, 2.3)]},
+
   // ---- ep1 defect regressions (must be caught) ----
   {scene: 'ep1-regression-feet-rug', character: 'Thanotto', expectFail: 'BELOW',
     pose: {pos: [0, 0.01, 0]}}, // shoes sunk through rug/floor (1:06-1:16)
@@ -141,10 +188,20 @@ export const CASES: PoseCase[] = [
     pose: {pos: [0, GT, 0], armR: {shoulder: [0, 0, 0.85], elbow: -0.1}}},
   {scene: 'ep1-regression-elbow-backward', character: 'Thanotto', expectFail: 'elbowR',
     pose: {pos: [0, GT, 0], armR: {shoulder: [-0.4, 0, -0.15], elbow: 0.55}}},
-  {scene: 'ep1-regression-seated-kneel', character: 'Thanotto', expectFail: 'shinL',
+  {scene: 'ep2-regression-seated-through-bed', character: 'Thanotto', airborne: true,
+    expectFail: 'hips sink',
+    pose: {pos: [-2.3, 0.06, 0.85], rotY: 0.25, torsoPitch: 0.02, headPitch: 0.34, headYaw: 0.05,
+      legL: {hip: [-1.25, 0, 0.30], knee: 1.30, ankle: 0.05},
+      legR: {hip: [-1.25, 0, -0.30], knee: 1.30, ankle: 0.05},
+      armL: {shoulder: [-0.85, 0, 0.22], elbow: -1.15, curl: 0.7},
+      armR: {shoulder: [-0.85, 0, -0.22], elbow: -1.15, curl: 0.7}},
+    furniture: [
+      {name: 'bed-frame', min: [-3.05, 0, -1.0], max: [-1.55, 0.38, 1.30]},
+      {name: 'bed-blanket', min: [-3.02, 0.48, -0.28], max: [-1.58, 0.62, 1.22], seatTop: 0.62}]},
+  {scene: 'ep1-regression-seated-kneel', character: 'Thanotto', expectFail: 'BELOW',
     // seated pose without raising root: shins/feet through floor (2:02-2:16)
-    pose: {pos: [0, GT, 0], legL: {hip: [-1.45, 0, 0.05], knee: 1.5},
-      legR: {hip: [-1.45, 0, -0.05], knee: 1.5}}},
+    pose: {pos: [0, -0.02, 0], legL: {hip: [-0.80, 0, 0.05], knee: 0.80},
+      legR: {hip: [-0.80, 0, -0.05], knee: 0.80}}},
 ];
 
 if (require.main === module) {

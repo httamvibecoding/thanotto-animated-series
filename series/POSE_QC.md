@@ -63,3 +63,23 @@ Feet sunk through rug, trash bag through leg, cloth wiping air
 (contact miss), arm through torso, elbow bent backward, seated shins
 through hips/floor. If a validator change stops catching any of these,
 the change is wrong.
+
+## Sitting gate (tightened 2026-12-20, Jhon: sitting through bed)
+
+Ep2 full shipped with Thanotto seated in the middle of the bed, hips 14 cm
+below blanket top, shins through the bed front (0–32 s, 54–84 s, 466–514 s),
+and carving seated with no chair under him (344–429 s). The gate passed
+because it checked limbs only, and the seated case declared wrong leg angles
+plus a bed box ending at z=0.72 (character at z=0.85, outside the box).
+
+Rules now enforced in poseqc.ts:
+- Body volumes (hips/torso/head) are checked against furniture AABBs.
+- Seat furniture declares `seatTop` (bed blanket 0.62, chair seat 0.415);
+  hips bottom must rest on it — sink > 2.5 cm fails, float > 6 cm warns.
+- Thigh may compress a soft seat (warn > 3 cm, fail > 11 cm); shins, hands
+  and torso get no allowance: shins must clear the bed/chair front.
+- Declare furniture boxes at true set dimensions and the exact pose angles
+  used in the scene; a case that does not match the scene is not a check.
+- Sit/stand transitions interpolate two-phase (rise at the edge, then walk);
+  no teleport swaps. Mid-transition poses get cases too.
+- Regression: `ep2-regression-seated-through-bed` must always be caught.
