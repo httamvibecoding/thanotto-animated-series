@@ -49,3 +49,6 @@ Full rules and honest limits: `series/POSE_QC.md`. Trap: shoulder roll
 outward is positive for the left arm, negative for the right arm.
 This is an approximation gate, not true IK, and never replaces
 first-viewer frame QC.
+
+## Subtitle style (Jhon, 2026-12-20)
+Style 2 "cinematic yellow": bold yellow #FFD54A text, black stroke, no backing box, final overlay layer. Applies from full ep2 onward.
