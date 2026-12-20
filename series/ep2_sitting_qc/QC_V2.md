@@ -1,0 +1,11 @@
+# Ep2 full v2 QC 2026-12-20 (sitting-through-bed fix)
+
+Film: ep2_full_1080p_v2.mp4, 514.0s, 1920x1080, 24fps, 12336 frames, 225,879,839 bytes. H.264 crf17 medium + AAC 192k 48kHz mono. v1 ep2_full_1080p.mp4 untouched.
+Loudness: -16.97 LUFS, TP -1.43 dBTP (v1: -16.97 / -1.47).
+Frames every 0.5s: 1028 samples, luma 41.2-146.2, black(<5) 0, white(>250) 0. 0.5s frame-diff median 2.24 (v1 2.79); top diffs are scene cuts 84/170/264/294/344/429/449 + end fade 499.5.
+Native frame-diff medians (480x270 MAD): room 0.236, street 1.024, shop 0.410, carving 0.229, night 0.281. v1: room 0.207, street 1.114, shop 0.489, carving 0.261. No segment worse than v1 beyond room +0.03; street/shop/carving lower. Pan-dominated street measurement still cannot isolate Mara clothing flicker; Jhon viewing decides (unchanged residual from v1).
+poseqc.cases.ts: exit 0, 0 failures, regressions OK incl. ep2-regression-seated-through-bed caught. Warnings: seated-bed thigh seat compression ~3.8cm, carve-chair thigh compression 9.2/6.0cm, carve handL overlap ~11.5cm (pre-existing).
+Sitting sheet (t=5,15,25,31,33,55,65,75,350,380,410,475,490,505) viewed: bed-edge sitting with feet dangling clear of floor/frame at 5-75s and night 475-505s, no bed penetration; t=33 stand transition beside bed, no teleport in sampled frames; carving 350-410 seated at table on added chair (chair mostly occluded by table), no table penetration visible. Subtitles style 2 present and timed (checked t=5 and sheet).
+Re-rendered ranges (514-frame sub-chunks): A 0-2015 (0-84s room), B 8256-10295 (344-429s carving), C 11112-12335 (463-514s night); original silent kept 2016-8255 and 10296-11111. Silent v2 intermediate 12336f/514.0s verified.
+DEVIATIONS from v1 encode (parent-approved, plainly): (1) grade huesaturation x4 dropped - ffmpeg huesaturation/AAC-twoloop hang at frame 0 in this environment (100% CPU, TERM ignored); eq/vibrance/colorbalance/curves kept identical, so yellow/cyan/green/red selective saturation differs slightly from v1. (2) AAC encoder coder=fast instead of default twoloop (same hang), 192k. (3) Final encode done in 24x514f chunks with ass offset, concat stream-copy.
+Residuals: Mara clothing flicker unproven by measurement; mouth syllable-amplitude not phoneme; expression subtle wide; gate/sheets are not proof of clean film; Jhon verdict pending.
